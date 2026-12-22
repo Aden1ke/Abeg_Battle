@@ -1,0 +1,12 @@
+from django import forms
+from .models import Battle
+from .cards import ATTACK_CARDS, TONES
+
+class BattleForm(forms.ModelForm):
+    amount = forms.IntegerField(min_value=100, max_value=1_000_000)
+    attack_card = forms.ChoiceField(choices=[(c["name"], c["name"]) for c in ATTACK_CARDS], widget=forms.RadioSelect)
+    shown_tone = forms.ChoiceField(choices=[(t, t) for t in TONES], widget=forms.RadioSelect)
+
+    class Meta:
+        model = Battle
+        fields = ["nickname", "amount", "reason", "attack_card", "shown_tone"]
