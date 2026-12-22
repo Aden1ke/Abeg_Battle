@@ -3,3 +3,9 @@ env/
 db.sqlite3
 wheels/
 media/
+__pycache__/
+*.pyc
+.env
+venv/
+.venv/
+staticfiles/
