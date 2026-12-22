@@ -1,3 +1,77 @@
-<h1>{{ battle.nickname }} played "{{ battle.attack_card }}"</h1>
-<p>You played "{{ battle.defence_card }}"</p>
-<h2>You pay ₦{{ battle.owed }}</h2>
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abeg Battle result</title>
+<style>
+  body{font-family:system-ui,sans-serif;background:#111;color:#fff;text-align:center;margin:0;padding:24px}
+  .row{display:flex;gap:12px;justify-content:center;margin:24px 0}
+  .card{width:150px;height:210px;perspective:800px}
+  .inner{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
+  .card.flipped .inner{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:10px;box-sizing:border-box;font-weight:700}
+  .back{background:#6c2bd9;font-size:48px}
+  .front{transform:rotateY(180deg);background:#fff;color:#111}
+  .front small{font-weight:400;margin-top:8px;font-size:12px}
+  #count{font-size:64px;min-height:80px}
+  #reveal-box{opacity:0;transition:opacity .5s}
+  #reveal-box.show{opacity:1}
+  button{font-size:18px;padding:12px 20px;border-radius:8px;border:0;margin:4px}
+  @media (prefers-reduced-motion: reduce){.inner{transition:none}}
+</style></head>
+<body>
+  <h1>{{ battle.nickname }} asked for ₦{{ battle.amount }}</h1>
+  <p>For: {{ battle.reason }}</p>
+
+  <div class="row">
+    <div class="card" id="c1"><div class="inner">
+      <div class="face back">?</div>
+      <div class="face front">{{ battle.attack_card }}<small>{{ attack_meaning }}</small></div>
+    </div></div>
+    <div class="card" id="c2"><div class="inner">
+      <div class="face back">?</div>
+      <div class="face front">{{ battle.defence_card }}<small>{{ defence_meaning }}</small></div>
+    </div></div>
+  </div>
+
+  <div id="count"></div>
+  <button id="go">Reveal the cards</button>
+  <button id="mute">Mute</button>
+
+  <div id="reveal-box">
+    <h2>₦{{ battle.owed }} to pay</h2>
+    <p>{{ verdict }}</p>
+  </div>
+
+<script>
+  var muted = false, ctx = null;
+  function beep(freq, dur) {
+    if (muted) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = freq; g.gain.value = 0.1;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    } catch (e) {}
+  }
+  document.getElementById("mute").onclick = function () {
+    muted = !muted; this.textContent = muted ? "Unmute" : "Mute";
+  };
+  document.getElementById("go").onclick = function () {
+    this.disabled = true;
+    var n = 3, count = document.getElementById("count");
+    count.textContent = n; beep(440, 0.15);
+    var t = setInterval(function () {
+      n--;
+      if (n > 0) { count.textContent = n; beep(440, 0.15); }
+      else {
+        clearInterval(t); count.textContent = ""; beep(880, 0.4);
+        document.getElementById("c1").classList.add("flipped");
+        document.getElementById("c2").classList.add("flipped");
+        setTimeout(function () { document.getElementById("reveal-box").classList.add("show"); }, 800);
+      }
+    }, 800);
+  };
+</script>
+</body></html>

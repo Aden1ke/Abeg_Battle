@@ -3,8 +3,9 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.utils import timezone
 from .forms import BattleForm
 from .models import Battle
-from .cards import DEFENCE_CARDS
 from .payout import payout
+from .cards import ATTACK_CARDS, DEFENCE_CARDS
+from .verdicts import VERDICTS
 
 
 def create_battle(request):
@@ -50,4 +51,12 @@ def result(request, token):
     battle = get_object_or_404(Battle, token=token)
     if battle.status != "done":
         return redirect("defend", token=token)
-    return render(request, "battle/result.html", {"battle": battle})
+    attack_meaning = next((c["meaning"] for c in ATTACK_CARDS if c["name"] == battle.attack_card), "")
+    defence_meaning = next((c["meaning"] for c in DEFENCE_CARDS if c["name"] == battle.defence_card), "")
+    verdict = VERDICTS.get((battle.attack_card, battle.defence_card), "The cards have spoken.")
+    return render(request, "battle/result.html", {
+        "battle": battle,
+        "attack_meaning": attack_meaning,
+        "defence_meaning": defence_meaning,
+        "verdict": verdict,
+    })
