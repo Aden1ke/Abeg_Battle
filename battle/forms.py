@@ -10,3 +10,5 @@ class BattleForm(forms.ModelForm):
     class Meta:
         model = Battle
         fields = ["nickname", "amount", "reason", "attack_card", "shown_tone"]
+        fields = ["nickname", "sibling_name", "amount", "reason", "attack_card", "shown_tone"]
+        labels = {"sibling_name": "Your older sibling's name (for the preview)"}

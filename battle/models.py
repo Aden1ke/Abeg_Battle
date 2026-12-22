@@ -21,3 +21,4 @@ class Battle(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField(default=default_expiry)
     owed = models.PositiveIntegerField(null=True, blank=True)
+    sibling_name = models.CharField(max_length=30, blank=True)
