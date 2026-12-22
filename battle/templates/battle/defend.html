@@ -1,0 +1,11 @@
+<h1>{{ battle.nickname }} wants ₦{{ battle.amount }}</h1>
+<p>For: {{ battle.reason }}</p>
+<p>Their move: {{ battle.shown_tone }} (they may be bluffing)</p>
+<form method="post">{% csrf_token %}
+  {% for c in cards %}
+    <label><input type="radio" name="defence_card" value="{{ c.name }}" required>
+      {{ c.name }}<br><small>{{ c.meaning }}</small></label><br>
+  {% endfor %}
+  <button>Play card</button>
+</form>
+<form method="post">{% csrf_token %}<button name="stop" value="1">I no dey play</button></form>
