@@ -6,4 +6,5 @@ urlpatterns = [
     path("b/<str:token>/share/", views.share, name="share"),
     path("b/<str:token>/", views.defend, name="defend"),
     path("b/<str:token>/result/", views.result, name="result"),
+    path("restyle/", views.restyle_view, name="restyle"),
 ]
