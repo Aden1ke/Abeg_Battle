@@ -27,3 +27,10 @@ class Battle(models.Model):
     rivalry = models.CharField(max_length=20, blank=True)
     round = models.PositiveSmallIntegerField(default=1)
     opens = models.PositiveIntegerField(default=0)
+    promise_date = models.DateField(null=True, blank=True)
+
+    @property
+    def promise_days_left(self):
+        if not self.promise_date:
+            return None
+        return (self.promise_date - timezone.localdate()).days

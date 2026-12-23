@@ -41,6 +41,17 @@
   <div id="reveal-box">
     <h2>₦{{ battle.owed }} to pay</h2>
         <p>{{ verdict }}</p>
+        {% if battle.promise_date and battle.owed > 0 %}
+<p>
+  {{ battle.sibling_name|default:"The older sibling" }} promised to pay by <strong>{{ battle.promise_date|date:"j M" }}</strong>.
+  {% if battle.promise_days_left > 0 %}{{ battle.promise_days_left }} day{{ battle.promise_days_left|pluralize }} left.
+  {% elif battle.promise_days_left == 0 %}That is today.
+  {% else %}<strong>That date has passed.</strong>{% endif %}
+</p>
+{% if battle.promise_days_left <= 0 %}
+<a href="https://wa.me/?text={% filter urlencode %}Oga, your Abeg Battle promise date was {{ battle.promise_date|date:'j M' }}. Remember? {{ request.build_absolute_uri }}{% endfilter %}">Nudge them on WhatsApp</a>
+{% endif %}
+{% endif %}
     <button type="button" id="speak" data-text="{{ verdict }}">🔊 Read aloud</button>
     {% if battle.comeback %}
     <p><em>{{ battle.sibling_name|default:"The older sibling" }} says: “{{ battle.comeback }}”</em></p>

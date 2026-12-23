@@ -17,10 +17,6 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 </head>
-<form method="post" action="{% url 'report' battle.token %}">{% csrf_token %}
-  <button>Report this message</button>
-</form>
-<p><small>Abeg Battle is just a game. It never holds or moves money. Any payment is between you and your sibling.</small></p>
 <body>
 <h1>{{ battle.nickname }} wants ₦{{ battle.amount }}</h1>
 <p>For: {{ battle.reason }}</p>
@@ -30,10 +26,16 @@
     <label><input type="radio" name="defence_card" value="{{ c.name }}" required>
       {{ c.name }}<br><small>{{ c.meaning }}</small></label><br>
   {% endfor %}
-    <p><label>Say something back (optional)<br>
-    <input type="text" name="comeback" maxlength="100" placeholder="Reply in your own words. 100 characters max."></label></p>
+  <p><label>Say something back (optional)<br>
+  <input type="text" name="comeback" maxlength="100" placeholder="Reply in your own words. 100 characters max."></label></p>
+  <p><label>If you owe anything, pay by (optional)<br>
+  <input type="date" name="promise" min="{{ today }}" max="{{ max_date }}"></label></p>
   <button>Play card</button>
 </form>
 <form method="post">{% csrf_token %}<button name="stop" value="1">I no dey play</button></form>
+<form method="post" action="{% url 'report' battle.token %}">{% csrf_token %}
+  <button>Report this message</button>
+</form>
+<p><small>Abeg Battle is just a game. It never holds or moves money. Any payment is between you and your sibling.</small></p>
 </body>
 </html>

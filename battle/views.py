@@ -12,6 +12,7 @@ from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from .ai import commentate, restyle
 from django.db.models import Q, F
+from datetime import date, timedelta
 
 
 def create_battle(request):
@@ -82,6 +83,12 @@ def defend(request, token):
             reply = request.POST.get("comeback", "").strip()[:100]
             if reply and not any(x in reply.lower() for x in ("http", "www.", ".com")):
                 battle.comeback = reply
+                try:
+                    d = date.fromisoformat(request.POST.get("promise", ""))
+                    if timezone.localdate() <= d <= timezone.localdate() + timedelta(days=30):
+                        battle.promise_date = d
+                except ValueError:
+                    pass
             battle.commentary = commentate(battle) or ""
             battle.save()
             return redirect("result", token=token)
@@ -89,7 +96,12 @@ def defend(request, token):
         ua = request.META.get("HTTP_USER_AGENT", "").lower()
         if not any(b in ua for b in ("whatsapp", "bot", "crawler", "facebookexternalhit", "preview")):
             Battle.objects.filter(pk=battle.pk).update(opens=F("opens") + 1)
-    return render(request, "battle/defend.html", {"battle": battle, "cards": DEFENCE_CARDS})
+    today = timezone.localdate()
+    return render(request, "battle/defend.html", {
+        "battle": battle, "cards": DEFENCE_CARDS,
+        "today": today.isoformat(),
+        "max_date": (today + timedelta(days=30)).isoformat(),
+    })
 
 
 def result(request, token):
