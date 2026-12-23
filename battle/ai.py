@@ -48,15 +48,19 @@ def _clean(text, limit):
     return str(text or "").replace('"', "'").replace("\n", " ").strip()[:limit]
 
 
-def _call(prompt):
-    key = os.environ["GEMINI_API_KEY"]
-    model = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
+def _models():
+    raw = os.environ.get("GEMINI_MODELS") or os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen")
+    return [m.strip() for m in raw.split(",") if m.strip()]
+
+
+def _call_model(key, model, prompt):
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    config = {"maxOutputTokens": 1500, "temperature": 0.9,
-              "responseMimeType": "application/json"}
-    level = os.environ.get("GEMINI_THINKING")
-    if level:
-        config["thinkingConfig"] = {"thinkingLevel": level}
+    config = {"maxOutputTokens": 1500, "temperature": 0.9}
+    if "gemma" not in model.lower():
+        config["responseMimeType"] = "application/json"
+        level = os.environ.get("GEMINI_THINKING")
+        if level:
+            config["thinkingConfig"] = {"thinkingLevel": level}
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
                        "generationConfig": config}).encode()
     req = urllib.request.Request(url, data=body, headers={
@@ -65,7 +69,22 @@ def _call(prompt):
         data = json.load(resp)
     parts = data["candidates"][0]["content"]["parts"]
     raw = next(p["text"] for p in parts if "text" in p and not p.get("thought"))
-    return json.loads(raw)["text"]
+    start, end = raw.find("{"), raw.rfind("}")
+    return json.loads(raw[start:end + 1])["text"]
+
+
+def _call(prompt):
+    key = os.environ["GEMINI_API_KEY"]
+    last = None
+    for model in _models():
+        try:
+            return _call_model(key, model, prompt)
+        except urllib.error.HTTPError as exc:
+            last = exc
+            if exc.code in (400, 404, 429, 503):
+                continue  # quota, overload or unknown model: try the next one
+            raise
+    raise last
 
 
 def commentate(battle):
