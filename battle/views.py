@@ -11,7 +11,7 @@ from django.core.cache import cache
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from .ai import commentate, restyle
-from django.db.models import Q
+from django.db.models import Q, F
 
 
 def create_battle(request):
@@ -67,8 +67,8 @@ def defend(request, token):
     battle = get_object_or_404(Battle, token=token)
     if battle.status == "done":
         return redirect("result", token=token)
-        if battle.status in ("blocked", "reported") or battle.expires_at < timezone.now():
-            return render(request, "battle/closed.html")
+    if battle.status in ("blocked", "reported") or battle.expires_at < timezone.now():
+        return render(request, "battle/closed.html")
     if request.method == "POST":
         if "stop" in request.POST:
             battle.status = "blocked"
@@ -85,6 +85,10 @@ def defend(request, token):
             battle.commentary = commentate(battle) or ""
             battle.save()
             return redirect("result", token=token)
+    if request.method == "GET":
+        ua = request.META.get("HTTP_USER_AGENT", "").lower()
+        if not any(b in ua for b in ("whatsapp", "bot", "crawler", "facebookexternalhit", "preview")):
+            Battle.objects.filter(pk=battle.pk).update(opens=F("opens") + 1)
     return render(request, "battle/defend.html", {"battle": battle, "cards": DEFENCE_CARDS})
 
 
@@ -127,3 +131,18 @@ def report(request, token):
     battle.status = "reported"
     battle.save()
     return render(request, "battle/closed.html")
+
+def stats(request):
+    qs = Battle.objects.all()
+    created = qs.count()
+    replied = qs.filter(status="done").count()
+    s = {
+        "created": created,
+        "opened": qs.filter(opens__gt=0).count(),
+        "replied": replied,
+        "reply_pct": round(100 * replied / created) if created else 0,
+        "comebacks": qs.filter(status="done").exclude(comeback="").count(),
+        "rematches": qs.filter(round__gt=1).count(),
+        "ai_lines": qs.exclude(commentary="").count(),
+    }
+    return render(request, "battle/stats.html", {"s": s})

@@ -26,3 +26,4 @@ class Battle(models.Model):
     comeback = models.CharField(max_length=100, blank=True)
     rivalry = models.CharField(max_length=20, blank=True)
     round = models.PositiveSmallIntegerField(default=1)
+    opens = models.PositiveIntegerField(default=0)
