@@ -13,7 +13,7 @@ class Battle(models.Model):
     token = models.CharField(max_length=20, unique=True, default=new_token)
     nickname = models.CharField(max_length=30)
     amount = models.PositiveIntegerField()
-    reason = models.CharField(max_length=80)
+    reason = models.CharField(max_length=140)
     attack_card = models.CharField(max_length=60)   # the real card, hidden
     shown_tone = models.CharField(max_length=20)    # what the sibling sees, can be a bluff
     defence_card = models.CharField(max_length=60, blank=True)
