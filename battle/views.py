@@ -6,6 +6,11 @@ from .models import Battle
 from .payout import payout
 from .cards import ATTACK_CARDS, DEFENCE_CARDS
 from .verdicts import VERDICTS
+from .ai import commentate
+from django.core.cache import cache
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from .ai import commentate, restyle
 
 
 def create_battle(request):
@@ -42,6 +47,7 @@ def defend(request, token):
             battle.defence_card = card
             battle.owed = payout(battle.attack_card, card, battle.amount)
             battle.status = "done"
+            battle.commentary = commentate(battle) or ""
             battle.save()
             return redirect("result", token=token)
     return render(request, "battle/defend.html", {"battle": battle, "cards": DEFENCE_CARDS})
@@ -58,5 +64,21 @@ def result(request, token):
         "battle": battle,
         "attack_meaning": attack_meaning,
         "defence_meaning": defence_meaning,
-        "verdict": verdict,
+        "verdict": battle.commentary or verdict,
     })
+
+@require_POST
+def restyle_view(request):
+    ip = request.META.get("HTTP_X_FORWARDED_FOR", request.META.get("REMOTE_ADDR", "")).split(",")[0].strip()
+    key = f"restyle:{ip}"
+    used = cache.get(key, 0)
+    if used >= 15:
+        return JsonResponse({"success": False, "error": {"code": "LIMIT", "message": "Too many tries today. Keep your own words."}}, status=429)
+    cache.set(key, used + 1, 86400)
+    text = request.POST.get("text", "").strip()[:140]
+    if not text:
+        return JsonResponse({"success": False, "error": {"code": "EMPTY", "message": "Type your reason first."}}, status=400)
+    out = restyle(text, request.POST.get("style", ""))
+    if not out:
+        return JsonResponse({"success": False, "error": {"code": "AI_UNAVAILABLE", "message": "Could not make it fancy. Keep your own words."}}, status=503)
+    return JsonResponse({"success": True, "data": {"text": out}})

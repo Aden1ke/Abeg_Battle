@@ -22,3 +22,4 @@ class Battle(models.Model):
     expires_at = models.DateTimeField(default=default_expiry)
     owed = models.PositiveIntegerField(null=True, blank=True)
     sibling_name = models.CharField(max_length=30, blank=True)
+    commentary = models.CharField(max_length=300, blank=True)
