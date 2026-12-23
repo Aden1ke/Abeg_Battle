@@ -24,3 +24,5 @@ class Battle(models.Model):
     sibling_name = models.CharField(max_length=30, blank=True)
     commentary = models.CharField(max_length=300, blank=True)
     comeback = models.CharField(max_length=100, blank=True)
+    rivalry = models.CharField(max_length=20, blank=True)
+    round = models.PositiveSmallIntegerField(default=1)

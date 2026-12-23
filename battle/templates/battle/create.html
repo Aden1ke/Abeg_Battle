@@ -11,6 +11,10 @@
   <form method="post" id="battle-form">
     {% csrf_token %}
     {{ form.as_p }}
+    {% if rival %}
+    <input type="hidden" name="rival" value="{{ rival }}">
+    <p><strong>Revenge round! Roles swapped.</strong></p>
+    {% endif %}
 
     <p>
       <label for="style">Style</label>
@@ -33,6 +37,7 @@
     <p id="fancy-msg"></p>
 
     <button type="submit">Summon them</button>
+        <p><small>Abeg Battle is just a game. It never holds or moves money.</small></p>
   </form>
 
   <script>

@@ -11,15 +11,47 @@ from django.core.cache import cache
 from django.http import JsonResponse
 from django.views.decorators.http import require_POST
 from .ai import commentate, restyle
+from django.db.models import Q
 
 
 def create_battle(request):
-    form = BattleForm(request.POST or None)
+    rival = request.GET.get("rival") or request.POST.get("rival") or ""
+    prev = Battle.objects.filter(token=rival).first() if rival else None
+    initial = {}
+    if prev and request.method != "POST":
+        initial = {
+            "nickname": (prev.sibling_name or "Oga")[:30],
+            "sibling_name": prev.nickname[:30],
+            "amount": prev.amount,
+        }
+    form = BattleForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
-        battle = form.save()
+        battle = form.save(commit=False)
+        if prev:
+            battle.rivalry = prev.rivalry or prev.token
+            battle.round = prev.round + 1
+        battle.save()
         return redirect("share", token=battle.token)
-    return render(request, "battle/create.html", {"form": form})
+    return render(request, "battle/create.html",
+                  {"form": form, "rival": rival if prev else ""})
 
+
+def rivalry_score(battle):
+    key = battle.rivalry or battle.token
+    rounds = Battle.objects.filter(Q(rivalry=key) | Q(token=key), status="done")
+    wins, names = {}, {}
+    for b in rounds:
+        beggar = b.nickname.strip()
+        defender = (b.sibling_name or "Oga").strip()
+        for n in (beggar, defender):
+            names.setdefault(n.lower(), n)
+            wins.setdefault(n.lower(), 0)
+        if b.owed == 0:
+            wins[defender.lower()] += 1
+        elif b.owed >= b.amount:
+            wins[beggar.lower()] += 1
+    score = [(names[k], v) for k, v in sorted(wins.items(), key=lambda x: -x[1])]
+    return score, rounds.count()
 
 def share(request, token):
     battle = get_object_or_404(Battle, token=token)
@@ -35,8 +67,8 @@ def defend(request, token):
     battle = get_object_or_404(Battle, token=token)
     if battle.status == "done":
         return redirect("result", token=token)
-    if battle.status == "blocked" or battle.expires_at < timezone.now():
-        return render(request, "battle/closed.html")
+        if battle.status in ("blocked", "reported") or battle.expires_at < timezone.now():
+            return render(request, "battle/closed.html")
     if request.method == "POST":
         if "stop" in request.POST:
             battle.status = "blocked"
@@ -63,11 +95,14 @@ def result(request, token):
     attack_meaning = next((c["meaning"] for c in ATTACK_CARDS if c["name"] == battle.attack_card), "")
     defence_meaning = next((c["meaning"] for c in DEFENCE_CARDS if c["name"] == battle.defence_card), "")
     verdict = VERDICTS.get((battle.attack_card, battle.defence_card), "The cards have spoken.")
+    score, rounds = rivalry_score(battle)
     return render(request, "battle/result.html", {
         "battle": battle,
         "attack_meaning": attack_meaning,
         "defence_meaning": defence_meaning,
         "verdict": battle.commentary or verdict,
+        "score": score,
+        "rounds": rounds,
     })
 
 @require_POST
@@ -85,3 +120,10 @@ def restyle_view(request):
     if not out:
         return JsonResponse({"success": False, "error": {"code": "AI_UNAVAILABLE", "message": "Could not make it fancy. Keep your own words."}}, status=503)
     return JsonResponse({"success": True, "data": {"text": out}})
+
+@require_POST
+def report(request, token):
+    battle = get_object_or_404(Battle, token=token)
+    battle.status = "reported"
+    battle.save()
+    return render(request, "battle/closed.html")

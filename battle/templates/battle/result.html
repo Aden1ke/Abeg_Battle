@@ -45,7 +45,13 @@
     {% if battle.comeback %}
     <p><em>{{ battle.sibling_name|default:"The older sibling" }} says: “{{ battle.comeback }}”</em></p>
     {% endif %}
+    {% if rounds > 1 %}
+    <p><strong>Score after {{ rounds }} rounds:</strong>
+      {% for name, wins in score %}{{ name }} {{ wins }}{% if not forloop.last %} – {% endif %}{% endfor %}</p>
+    {% endif %}
+    <button type="button" onclick="location.href='{% url 'create' %}?rival={{ battle.token }}'">Revenge battle</button>
   </div>
+  <p><small>Abeg Battle is just a game. It never holds or moves money. Any payment is between you and your sibling.</small></p>
 
 <script>
   var muted = false, ctx = null;

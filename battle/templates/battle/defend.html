@@ -9,7 +9,7 @@
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Abeg Battle">
-<meta property="og:title" content="{{ battle.sibling_name|default:'Oga' }}, your last born has summoned you">
+<meta property="og:title" content="{% if battle.round > 1 %}{{ battle.sibling_name|default:'Oga' }}, it's revenge time{% else %}{{ battle.sibling_name|default:'Oga' }}, your last born has summoned you{% endif %}">
 <meta property="og:description" content="{{ battle.nickname }} wants ₦{{ battle.amount }}. Pick a card. 48 hours.">
 <meta property="og:url" content="{{ request.build_absolute_uri }}">
 <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ preview_img }}">
@@ -17,6 +17,10 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 </head>
+<form method="post" action="{% url 'report' battle.token %}">{% csrf_token %}
+  <button>Report this message</button>
+</form>
+<p><small>Abeg Battle is just a game. It never holds or moves money. Any payment is between you and your sibling.</small></p>
 <body>
 <h1>{{ battle.nickname }} wants ₦{{ battle.amount }}</h1>
 <p>For: {{ battle.reason }}</p>
