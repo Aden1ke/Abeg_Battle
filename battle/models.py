@@ -23,3 +23,4 @@ class Battle(models.Model):
     owed = models.PositiveIntegerField(null=True, blank=True)
     sibling_name = models.CharField(max_length=30, blank=True)
     commentary = models.CharField(max_length=300, blank=True)
+    comeback = models.CharField(max_length=100, blank=True)

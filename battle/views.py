@@ -47,6 +47,9 @@ def defend(request, token):
             battle.defence_card = card
             battle.owed = payout(battle.attack_card, card, battle.amount)
             battle.status = "done"
+            reply = request.POST.get("comeback", "").strip()[:100]
+            if reply and not any(x in reply.lower() for x in ("http", "www.", ".com")):
+                battle.comeback = reply
             battle.commentary = commentate(battle) or ""
             battle.save()
             return redirect("result", token=token)

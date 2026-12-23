@@ -40,11 +40,19 @@
 
   <div id="reveal-box">
     <h2>₦{{ battle.owed }} to pay</h2>
-    <p>{{ verdict }}</p>
+        <p>{{ verdict }}</p>
+    <button type="button" id="speak" data-text="{{ verdict }}">🔊 Read aloud</button>
+    {% if battle.comeback %}
+    <p><em>{{ battle.sibling_name|default:"The older sibling" }} says: “{{ battle.comeback }}”</em></p>
+    {% endif %}
   </div>
 
 <script>
   var muted = false, ctx = null;
+  var canSpeak = "speechSynthesis" in window;
+  var speakBtn = document.getElementById("speak");
+  if (!canSpeak) speakBtn.hidden = true;
+
   function beep(freq, dur) {
     if (muted) return;
     try {
@@ -55,9 +63,31 @@
       o.start(); o.stop(ctx.currentTime + dur);
     } catch (e) {}
   }
+
+  function stopSpeech() {
+    if (canSpeak) window.speechSynthesis.cancel();
+    speakBtn.textContent = "🔊 Read aloud";
+  }
+
+  function speak() {
+    if (!canSpeak) return;
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(speakBtn.dataset.text);
+    u.lang = "en-NG"; u.rate = 1.05; u.pitch = 1.1;
+    u.onend = u.onerror = function () { speakBtn.textContent = "🔊 Read aloud"; };
+    speakBtn.textContent = "⏹ Stop";
+    window.speechSynthesis.speak(u);
+  }
+
+  speakBtn.onclick = function () {
+    if (canSpeak && window.speechSynthesis.speaking) stopSpeech(); else speak();
+  };
+
   document.getElementById("mute").onclick = function () {
     muted = !muted; this.textContent = muted ? "Unmute" : "Mute";
+    if (muted) stopSpeech();
   };
+
   document.getElementById("go").onclick = function () {
     this.disabled = true;
     var n = 3, count = document.getElementById("count");
@@ -69,7 +99,10 @@
         clearInterval(t); count.textContent = ""; beep(880, 0.4);
         document.getElementById("c1").classList.add("flipped");
         document.getElementById("c2").classList.add("flipped");
-        setTimeout(function () { document.getElementById("reveal-box").classList.add("show"); }, 800);
+        setTimeout(function () {
+          document.getElementById("reveal-box").classList.add("show");
+          if (!muted) speak();
+        }, 800);
       }
     }, 800);
   };
