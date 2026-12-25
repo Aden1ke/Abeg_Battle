@@ -3,19 +3,24 @@ from datetime import timedelta
 from django.db import models
 from django.utils import timezone
 
+
 def new_token():
     return secrets.token_urlsafe(10)
 
+
 def default_expiry():
     return timezone.now() + timedelta(hours=48)
+
 
 class Battle(models.Model):
     token = models.CharField(max_length=20, unique=True, default=new_token)
     nickname = models.CharField(max_length=30)
     amount = models.PositiveIntegerField()
     reason = models.CharField(max_length=140)
-    attack_card = models.CharField(max_length=60)   # the real card, hidden
-    shown_tone = models.CharField(max_length=20)    # what the sibling sees, can be a bluff
+    attack_card = models.CharField(max_length=60)  # the real card, hidden
+    shown_tone = models.CharField(
+        max_length=20
+    )  # what the sibling sees, can be a bluff
     defence_card = models.CharField(max_length=60, blank=True)
     status = models.CharField(max_length=10, default="waiting")
     created_at = models.DateTimeField(auto_now_add=True)
@@ -28,6 +33,8 @@ class Battle(models.Model):
     round = models.PositiveSmallIntegerField(default=1)
     opens = models.PositiveIntegerField(default=0)
     promise_date = models.DateField(null=True, blank=True)
+    counter_result = models.CharField(max_length=10, blank=True)
+    counter_note = models.CharField(max_length=80, blank=True)
 
     @property
     def promise_days_left(self):

@@ -9,4 +9,6 @@ urlpatterns = [
     path("restyle/", views.restyle_view, name="restyle"),
     path("b/<str:token>/report/", views.report, name="report"),
     path("stats/", views.stats, name="stats"),
+    path("b/<token>/counter/", views.counter, name="counter"),
 ]
+
