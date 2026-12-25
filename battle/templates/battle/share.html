@@ -1,2 +1,16 @@
-<p>Send this link:</p><p>{{ link }}</p>
-<a href="{{ wa_link }}">Send on WhatsApp</a>
+{% load static %}
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abeg Battle</title>
+<link rel="stylesheet" href="{% static 'battle/style.css' %}">
+</head>
+<body>
+<main class="wrap">
+  <h1>Your battle is ready</h1>
+  <p class="sub">Send this link:</p>
+  <p class="linkbox">{{ link }}</p>
+  <a class="btn primary block" href="{{ wa_link }}">Send on WhatsApp</a>
+</main>
+</body></html>

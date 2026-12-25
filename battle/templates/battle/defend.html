@@ -16,26 +16,35 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="{% static 'battle/style.css' %}">
 </head>
 <body>
-<h1>{{ battle.nickname }} wants ₦{{ battle.amount }}</h1>
-<p>For: {{ battle.reason }}</p>
-<p>Their move: {{ battle.shown_tone }} (they may be bluffing)</p>
-<form method="post">{% csrf_token %}
-  {% for c in cards %}
-    <label><input type="radio" name="defence_card" value="{{ c.name }}" required>
-      {{ c.name }}<br><small>{{ c.meaning }}</small></label><br>
-  {% endfor %}
-  <p><label>Say something back (optional)<br>
-  <input type="text" name="comeback" maxlength="100" placeholder="Reply in your own words. 100 characters max."></label></p>
-  <p><label>If you owe anything, pay by (optional)<br>
-  <input type="date" name="promise" min="{{ today }}" max="{{ max_date }}"></label></p>
-  <button>Play card</button>
-</form>
-<form method="post">{% csrf_token %}<button name="stop" value="1">I no dey play</button></form>
-<form method="post" action="{% url 'report' battle.token %}">{% csrf_token %}
-  <button>Report this message</button>
-</form>
-<p><small>Abeg Battle is just a game. It never holds or moves money. Any payment is between you and your sibling.</small></p>
+<main class="wrap">
+  <h1>{{ battle.nickname }} wants <span class="amount">₦{{ battle.amount }}</span></h1>
+  <p class="sub">For: {{ battle.reason }}</p>
+  <p class="chip">Their move: {{ battle.shown_tone }} (they may be bluffing)</p>
+
+  <form method="post">{% csrf_token %}
+    <div class="picks">
+      {% for c in cards %}
+      <label class="pick">
+        <input type="radio" name="defence_card" value="{{ c.name }}" required>
+        <span class="pick-body"><strong>{{ c.name }}</strong><small>{{ c.meaning }}</small></span>
+      </label>
+      {% endfor %}
+    </div>
+    <p><label>Say something back (optional)
+    <input type="text" name="comeback" maxlength="100" placeholder="Reply in your own words. 100 characters max."></label></p>
+    <p><label>If you owe anything, pay by (optional)
+    <input type="date" name="promise" min="{{ today }}" max="{{ max_date }}"></label></p>
+    <button class="primary block">Play card</button>
+  </form>
+
+  <div class="foot">
+    <form method="post">{% csrf_token %}<button class="quiet" name="stop" value="1">I no dey play</button></form>
+    <form method="post" action="{% url 'report' battle.token %}">{% csrf_token %}<button class="quiet">Report this message</button></form>
+  </div>
+  <p class="fine center">Abeg Battle is just a game. It never holds or moves money. Any payment is between you and your sibling.</p>
+</main>
 </body>
 </html>

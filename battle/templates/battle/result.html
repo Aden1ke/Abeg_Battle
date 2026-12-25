@@ -1,27 +1,15 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abeg Battle result</title>
-<style>
-  body{font-family:system-ui,sans-serif;background:#111;color:#fff;text-align:center;margin:0;padding:24px}
-  .row{display:flex;gap:12px;justify-content:center;margin:24px 0}
-  .card{width:150px;height:210px;perspective:800px}
-  .inner{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
-  .card.flipped .inner{transform:rotateY(180deg)}
-  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:10px;box-sizing:border-box;font-weight:700}
-  .back{background:#6c2bd9;font-size:48px}
-  .front{transform:rotateY(180deg);background:#fff;color:#111}
-  .front small{font-weight:400;margin-top:8px;font-size:12px}
-  #count{font-size:64px;min-height:80px}
-  #reveal-box{opacity:0;transition:opacity .5s}
-  #reveal-box.show{opacity:1}
-  button{font-size:18px;padding:12px 20px;border-radius:8px;border:0;margin:4px}
-  @media (prefers-reduced-motion: reduce){.inner{transition:none}}
-</style></head>
+<link rel="stylesheet" href="{% static 'battle/style.css' %}">
+</head>
 <body>
-  <h1>{{ battle.nickname }} asked for ₦{{ battle.amount }}</h1>
-  <p>For: {{ battle.reason }}</p>
+<main class="wrap center">
+  <h1>{{ battle.nickname }} asked for <span class="amount">₦{{ battle.amount }}</span></h1>
+  <p class="sub">For: {{ battle.reason }}</p>
 
   <div class="row">
     <div class="card" id="c1"><div class="inner">
@@ -35,24 +23,25 @@
   </div>
 
   <div id="count"></div>
-  <button id="go">Reveal the cards</button>
-  <button id="mute">Mute</button>
+  <div class="actions">
+    <button id="go" class="primary">Reveal the cards</button>
+    <button id="mute" class="quiet">Mute</button>
+  </div>
 
   <div id="reveal-box">
     <h2>₦{{ battle.owed }} to pay</h2>
-        <p>{{ verdict }}</p>
-        {% if battle.promise_date and battle.owed > 0 %}
-<p>
-  {{ battle.sibling_name|default:"The older sibling" }} promised to pay by <strong>{{ battle.promise_date|date:"j M" }}</strong>.
-  {% if battle.promise_days_left > 0 %}{{ battle.promise_days_left }} day{{ battle.promise_days_left|pluralize }} left.
-  {% elif battle.promise_days_left == 0 %}That is today.
-  {% else %}<strong>That date has passed.</strong>{% endif %}
-</p>
-{% if battle.promise_days_left <= 0 %}
-<a href="https://wa.me/?text={% filter urlencode %}Oga, your Abeg Battle promise date was {{ battle.promise_date|date:'j M' }}. Remember? {{ request.build_absolute_uri }}{% endfilter %}">Nudge them on WhatsApp</a>
-{% endif %}
-{% endif %}
-    <button type="button" id="speak" data-text="{{ verdict }}">🔊 Read aloud</button>
+    <p class="verdict">{{ verdict }}</p>
+    {% if battle.promise_date and battle.owed > 0 %}
+    <p class="promise">
+      {{ battle.sibling_name|default:"The older sibling" }} promised to pay by <strong>{{ battle.promise_date|date:"j M" }}</strong>.
+      {% if battle.promise_days_left > 0 %}{{ battle.promise_days_left }} day{{ battle.promise_days_left|pluralize }} left.
+      {% elif battle.promise_days_left == 0 %}That is today.
+      {% else %}<strong>That date has passed.</strong>{% endif %}
+    </p>
+    {% if battle.promise_days_left <= 0 %}
+    <p><a class="btn" href="https://wa.me/?text={% filter urlencode %}Oga, your Abeg Battle promise date was {{ battle.promise_date|date:'j M' }}. Remember? {{ request.build_absolute_uri }}{% endfilter %}">Nudge them on WhatsApp</a></p>
+    {% endif %}
+    {% endif %}
     {% if battle.comeback %}
     <p><em>{{ battle.sibling_name|default:"The older sibling" }} says: “{{ battle.comeback }}”</em></p>
     {% endif %}
@@ -60,9 +49,13 @@
     <p><strong>Score after {{ rounds }} rounds:</strong>
       {% for name, wins in score %}{{ name }} {{ wins }}{% if not forloop.last %} – {% endif %}{% endfor %}</p>
     {% endif %}
-    <button type="button" onclick="location.href='{% url 'create' %}?rival={{ battle.token }}'">Revenge battle</button>
+    <div class="actions">
+      <button type="button" id="speak" data-text="{{ verdict }}">🔊 Read aloud</button>
+      <button type="button" class="primary" onclick="location.href='{% url 'create' %}?rival={{ battle.token }}'">Revenge battle</button>
+    </div>
   </div>
-  <p><small>Abeg Battle is just a game. It never holds or moves money. Any payment is between you and your sibling.</small></p>
+  <p class="fine">Abeg Battle is just a game. It never holds or moves money. Any payment is between you and your sibling.</p>
+</main>
 
 <script>
   var muted = false, ctx = null;

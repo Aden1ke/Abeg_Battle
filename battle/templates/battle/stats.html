@@ -1,16 +1,13 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abeg Battle in numbers</title>
-<style>
-  body{font-family:system-ui,sans-serif;background:#111;color:#fff;text-align:center;padding:24px}
-  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:480px;margin:24px auto}
-  .box{background:#1d1d1d;border-radius:12px;padding:16px}
-  .n{font-size:44px;font-weight:700}
-  .l{font-size:14px;opacity:.7}
-</style></head>
+<link rel="stylesheet" href="{% static 'battle/style.css' %}">
+</head>
 <body>
+<main class="wrap center">
   <h1>Abeg Battle in numbers</h1>
   <div class="grid">
     <div class="box"><div class="n">{{ s.created }}</div><div class="l">battles created</div></div>
@@ -21,5 +18,6 @@
     <div class="box"><div class="n">{{ s.rematches }}</div><div class="l">revenge rounds</div></div>
     <div class="box"><div class="n">{{ s.ai_lines }}</div><div class="l">AI commentaries</div></div>
   </div>
-  <p><small>Abeg Battle is just a game. It never holds or moves money.</small></p>
+  <p class="fine">Abeg Battle is just a game. It never holds or moves money.</p>
+</main>
 </body></html>

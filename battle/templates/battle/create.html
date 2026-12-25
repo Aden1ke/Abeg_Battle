@@ -1,22 +1,26 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Abeg Battle</title>
+  <link rel="stylesheet" href="{% static 'battle/style.css' %}">
 </head>
 <body>
+<main class="wrap">
   <h1>Abeg Battle</h1>
+  <p class="sub">Ask your older sibling for money. Let the cards decide.</p>
 
-  <form method="post" id="battle-form">
+  <form method="post" id="battle-form" class="panel">
     {% csrf_token %}
-    {{ form.as_p }}
     {% if rival %}
     <input type="hidden" name="rival" value="{{ rival }}">
-    <p><strong>Revenge round! Roles swapped.</strong></p>
+    <p class="banner">Revenge round! Roles swapped.</p>
     {% endif %}
+    {{ form.as_p }}
 
-    <p>
+    <div class="field">
       <label for="style">Style</label>
       <select id="style">
         <option value="shakespeare">Shakespeare</option>
@@ -31,60 +35,63 @@
         <option value="villain">Movie villain</option>
         <option value="kdrama">K-drama</option>
       </select>
-      <button type="button" id="fancy">Make it fancy</button>
-      <button type="button" id="undo" hidden>Undo</button>
-    </p>
-    <p id="fancy-msg"></p>
+      <div class="inline">
+        <button type="button" id="fancy">Make it fancy</button>
+        <button type="button" id="undo" hidden>Undo</button>
+      </div>
+      <p id="fancy-msg" class="hint"></p>
+    </div>
 
-    <button type="submit">Summon them</button>
-        <p><small>Abeg Battle is just a game. It never holds or moves money.</small></p>
+    <button type="submit" class="primary block">Summon them</button>
+    <p class="fine">Abeg Battle is just a game. It never holds or moves money.</p>
   </form>
+</main>
 
-  <script>
-    const reason = document.getElementById("id_reason");
-    const styleSel = document.getElementById("style");
-    const fancyBtn = document.getElementById("fancy");
-    const undoBtn = document.getElementById("undo");
-    const msg = document.getElementById("fancy-msg");
-    const csrf = document.querySelector("[name=csrfmiddlewaretoken]").value;
-    let original = "";
+<script>
+  const reason = document.getElementById("id_reason");
+  const styleSel = document.getElementById("style");
+  const fancyBtn = document.getElementById("fancy");
+  const undoBtn = document.getElementById("undo");
+  const msg = document.getElementById("fancy-msg");
+  const csrf = document.querySelector("[name=csrfmiddlewaretoken]").value;
+  let original = "";
 
-    fancyBtn.addEventListener("click", async () => {
-      const text = reason.value.trim();
-      if (!text) { msg.textContent = "Type your reason first."; return; }
-      original = text;
-      fancyBtn.disabled = true;
-      msg.textContent = "Making it fancy...";
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 12000);
-      try {
-        const body = new FormData();
-        body.append("text", text);
-        body.append("style", styleSel.value);
-        body.append("csrfmiddlewaretoken", csrf);
-        const res = await fetch("{% url 'restyle' %}", {
-          method: "POST", body, signal: ctrl.signal,
-        });
-        const json = await res.json();
-        if (json.success) {
-          reason.value = json.data.text;
-          undoBtn.hidden = false;
-          msg.textContent = "";
-        } else {
-          msg.textContent = json.error.message;
-        }
-      } catch (e) {
-        msg.textContent = "Took too long. Keep your own words.";
-      } finally {
-        clearTimeout(timer);
-        fancyBtn.disabled = false;
+  fancyBtn.addEventListener("click", async () => {
+    const text = reason.value.trim();
+    if (!text) { msg.textContent = "Type your reason first."; return; }
+    original = text;
+    fancyBtn.disabled = true;
+    msg.textContent = "Making it fancy...";
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      const body = new FormData();
+      body.append("text", text);
+      body.append("style", styleSel.value);
+      body.append("csrfmiddlewaretoken", csrf);
+      const res = await fetch("{% url 'restyle' %}", {
+        method: "POST", body, signal: ctrl.signal,
+      });
+      const json = await res.json();
+      if (json.success) {
+        reason.value = json.data.text;
+        undoBtn.hidden = false;
+        msg.textContent = "";
+      } else {
+        msg.textContent = json.error.message;
       }
-    });
+    } catch (e) {
+      msg.textContent = "Took too long. Keep your own words.";
+    } finally {
+      clearTimeout(timer);
+      fancyBtn.disabled = false;
+    }
+  });
 
-    undoBtn.addEventListener("click", () => {
-      reason.value = original;
-      undoBtn.hidden = true;
-    });
-  </script>
+  undoBtn.addEventListener("click", () => {
+    reason.value = original;
+    undoBtn.hidden = true;
+  });
+</script>
 </body>
 </html>
