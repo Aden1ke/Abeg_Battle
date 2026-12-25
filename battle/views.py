@@ -227,18 +227,23 @@ def stats(request):
 GAMES = {
     "rps": {"name": "Rock Paper Scissors", "moves": ["rock", "paper", "scissors"]},
     "coin": {"name": "Coin flip", "moves": ["heads", "tails"]},
+    "dice": {"name": "Dice duel", "moves": ["roll"]},
 }
 BEATS = {"rock": "scissors", "paper": "rock", "scissors": "paper"}
 
 
 def throw(game, move):
+    if game == "dice":
+        mine, theirs = random.randint(1, 6), random.randint(1, 6)
+        if mine == theirs:
+            return str(theirs), "draw", str(mine)
+        return str(theirs), ("won" if mine > theirs else "lost"), str(mine)
     theirs = random.choice(GAMES[game]["moves"])
     if game == "rps":
         if theirs == move:
-            return theirs, "draw"
-        return theirs, "won" if BEATS[move] == theirs else "lost"
-    return theirs, "won" if theirs == move else "lost"
-
+            return theirs, "draw", move
+        return theirs, ("won" if BEATS[move] == theirs else "lost"), move
+    return theirs, ("won" if theirs == move else "lost"), move
 
 @require_POST
 def counter(request, token):
@@ -256,7 +261,7 @@ def counter(request, token):
     move = request.POST.get("move", "")
     if game not in GAMES or move not in GAMES[game]["moves"]:
         return back
-    theirs, outcome = throw(game, move)
+    note = f"{GAMES[game]['name']}: you {mine}, they {theirs}"
     if outcome == "draw":
         return redirect(f"{reverse('result', args=[token])}?draw={theirs}")
     note = f"{GAMES[game]['name']}: you {move}, they {theirs}"

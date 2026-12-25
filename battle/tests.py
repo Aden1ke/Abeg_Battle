@@ -49,6 +49,15 @@ class CounterTests(TestCase):
         self.throw(b, "scissors", "rps", "rock")
         self.assertEqual(b.counter_result, "")
 
+    def test_dice_higher_wins(self):
+        b = self.make()
+        with patch("battle.views.random.randint", side_effect=[5, 3]):
+            self.client.post(
+                reverse("counter", args=[b.token]), {"game": "dice", "move": "roll"}
+            )
+        b.refresh_from_db()
+        self.assertEqual((b.counter_result, b.owed), ("won", 300))
+
 
 class CardGridTests(TestCase):
     def test_every_pair_has_payout_and_verdict(self):
@@ -73,4 +82,3 @@ class CardGridTests(TestCase):
         self.assertEqual(
             payout("I'll Tell The Group", "I Love You From Afar", 1550), 700
         )
-
