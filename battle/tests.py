@@ -2,9 +2,12 @@ from django.test import TestCase
 from .cards import ATTACK_CARDS, DEFENCE_CARDS
 from .payout import PAYOUT_PERCENT, payout
 from .verdicts import VERDICTS
+from battle.models import Battle
+
+from django.urls import reverse
 
 from unittest.mock import patch
-from django.urls import reverse
+
 
 
 class CounterTests(TestCase):

@@ -245,26 +245,22 @@ def throw(game, move):
         return theirs, ("won" if BEATS[move] == theirs else "lost"), move
     return theirs, ("won" if theirs == move else "lost"), move
 
+
 @require_POST
 def counter(request, token):
     battle = get_object_or_404(Battle, token=token)
     back = redirect("result", token=token)
     allowed = str(battle.token) in request.session.get("sibling_tokens", [])
-    if (
-        not allowed
-        or battle.status != "done"
-        or battle.owed <= 0
-        or battle.counter_result
-    ):
+    if not allowed or battle.status != "done" or battle.owed <= 0 or battle.counter_result:
         return back
     game = request.POST.get("game", "")
     move = request.POST.get("move", "")
     if game not in GAMES or move not in GAMES[game]["moves"]:
         return back
-    note = f"{GAMES[game]['name']}: you {mine}, they {theirs}"
+    theirs, outcome, mine = throw(game, move)
     if outcome == "draw":
         return redirect(f"{reverse('result', args=[token])}?draw={theirs}")
-    note = f"{GAMES[game]['name']}: you {move}, they {theirs}"
+    note = f"{GAMES[game]['name']}: you {mine}, they {theirs}"
     new_owed = battle.owed // 2 if outcome == "won" else battle.owed
     Battle.objects.filter(pk=battle.pk, counter_result="").update(
         counter_result=outcome, counter_note=note, owed=new_owed
